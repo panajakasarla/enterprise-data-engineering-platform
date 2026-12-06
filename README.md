@@ -1,12 +1,25 @@
-# enterprise-data-engineering-platform
+# Enterprise Data Engineering Platform
 
-## Milestone 18 — CSV schema contract gate
+A Python CSV batch pipeline demonstrating schema contracts, data quality gates, atomic local publication, scheduler-compatible execution, and secure operational metadata.
 
-The standalone `milestone18-schema-contract/` module detects CSV schema drift before batch ingestion. Run:
+## Quick start
 
-```bash
-python -m unittest discover -s milestone18-schema-contract/tests -v
-python milestone18-schema-contract/src/schema_contract.py milestone18-schema-contract/sample.csv milestone18-schema-contract/contract.json
+From the repository root with Python 3.11 or 3.12:
+
+```sh
+python -m unittest test_release_check -v
+python release_check.py
 ```
 
-See [Milestone 18 README](milestone18-schema-contract/README.md) for contract rules, JSON reports, integration, and limitations. Earlier milestones are pending review in separate pull requests.
+The release check runs schema tests, integrated tests and the synthetic publication demo in order. It stops on failure. Exit codes: 0 success, 1 failed gate, 2 timeout or launch error. Each gate has a 180-second timeout.
+
+## Architecture and documentation
+
+CSV input -> schema contract -> quality gate -> atomic publication -> secure execution metadata.
+
+- [Schema contract](milestone18-schema-contract/README.md)
+- [Integrated pipeline](milestone19-integration/README.md)
+- [Secure runner](milestone19-integration/README-secure-run.md)
+- [Synthetic demo](milestone19-integration/README-demo.md)
+
+This is a local filesystem portfolio project, not a deployed cloud service. Run all release gates before merging; remote CI and cloud deployment require separate verification. The release checker does not roll back prior publication or guarantee termination of descendant processes.
