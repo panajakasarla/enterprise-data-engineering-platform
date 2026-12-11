@@ -8,7 +8,7 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -18,4 +18,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python release_ci.py
+      - run: python -m unittest test_release_artifact
+      - run: python release_artifact.py --output reports/release.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-evidence-${{ matrix.python-version }}
+          path: reports/release.json
+          if-no-files-found: warn
+          retention-days: 14
