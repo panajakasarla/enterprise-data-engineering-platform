@@ -18,8 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m unittest test_release_artifact
+      - run: python -m unittest test_release_artifact test_verify_release_report test_release_evidence_integration -v
       - run: python release_artifact.py --output reports/release.json
+      - name: Verify release evidence
+        if: ${{ !cancelled() }}
+        run: python verify_release_report.py reports/release.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
