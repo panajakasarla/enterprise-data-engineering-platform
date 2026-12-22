@@ -1,0 +1,23 @@
+name: CSV reconciliation gate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest test_reconcile_batch test_reconciliation_smoke test_reconciliation_report test_reconciliation_evidence_gate test_reconciliation_evidence_cli -v
+      - run: |
+          python reconciliation_smoke.py > reconciliation-evidence.json
+          python reconciliation_evidence_gate.py < reconciliation-evidence.json
