@@ -17,5 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m unittest test_reconcile_batch test_reconciliation_smoke -v
-      - run: python reconciliation_smoke.py
+      - run: python -m unittest test_reconcile_batch test_reconciliation_smoke test_reconciliation_report test_reconciliation_evidence_gate test_reconciliation_evidence_cli -v
+      - run: |
+          python reconciliation_smoke.py > reconciliation-evidence.json
+          python reconciliation_evidence_gate.py < reconciliation-evidence.json
